@@ -30,6 +30,12 @@ target_sources(RhythmerDesktop PRIVATE Desktop.cpp LiveArt.cpp
  "../native/Rhythmer Engines/src/rhythmer/model/chord_gen.cpp")
 target_include_directories(RhythmerDesktop PRIVATE "${CMAKE_BINARY_DIR}/generated")
 target_include_directories(RhythmerDesktop PRIVATE "../native/Rhythmer Engines/src" "../native/Rhythmer Engines/src/framework")
+if(MSVC)
+ # Goes on the DLL target: resources in the shared-code static library are dropped.
+ target_sources(RhythmerDesktop_VST3 PRIVATE windows-common-controls.rc)
+ # The manifest comes from the .rc; a linker-generated one would duplicate resource 2.
+ target_link_options(RhythmerDesktop_VST3 PRIVATE /MANIFEST:NO)
+endif()
 target_compile_definitions(RhythmerDesktop PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(RhythmerDesktop PRIVATE juce::juce_audio_utils juce::juce_gui_extra PUBLIC juce::juce_recommended_config_flags)
 if(APPLE)

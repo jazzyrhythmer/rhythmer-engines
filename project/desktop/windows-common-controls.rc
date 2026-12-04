@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// The plug-in imports TaskDialogIndirect, which only Common Controls v6 provides.
+// Without this manifest it fails to load in hosts that do not request v6 themselves.
+// 2 = ISOLATIONAWARE_MANIFEST_RESOURCE_ID (DLLs), 24 = RT_MANIFEST.
+2 24 "windows-common-controls.manifest"

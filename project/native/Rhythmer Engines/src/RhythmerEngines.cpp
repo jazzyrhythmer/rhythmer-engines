@@ -307,7 +307,9 @@ if(presetParams_[g.entry]>=0)quietSet(presetParams_[g.entry],g.program);
      s["graph"]["cells"][c]["values"][p]=v;
     }}
   }
-  s["bindings"]=Json::array();for(auto&b:bindings_)s["bindings"].push_back(b.load());{std::lock_guard<std::mutex>l(viewMutex_);s["detail_pages"]=view_.pages;}auto text=s.dump();out.assign(text.begin(),text.end());
+  // The upper 32 bits are the in-memory graph generation, which changes on every
+  // restore: saving it made an unchanged session serialize differently.
+  s["bindings"]=Json::array();for(auto&b:bindings_)s["bindings"].push_back(b.load()&0xffffffffull);{std::lock_guard<std::mutex>l(viewMutex_);s["detail_pages"]=view_.pages;}auto text=s.dump();out.assign(text.begin(),text.end());
  }
  void loadExtraState(const uint8_t*d,size_t n)override{if(n>16*1024*1024)return;auto s=Json::parse(d,d+n,nullptr,false);if(!s.is_object()||(s.value("schema",0)!=1&&s.value("schema",0)!=2))return;std::lock_guard<std::mutex>l(restoreMutex_);reloadBinding_=0;requestedSource_=-1;requestedSound_=-1;restore_=s.value("graph",Json::object());if(s.value("schema",0)==1&&restore_.is_object()){int old=restore_.value("entry",0);if(old==1||old==2)restore_=Json{{"entry",0},{"kit",0},{"kit_name","K-WASUB / 909"}};else restore_["entry"]=old>=3?old-2:old;}
   if(restore_.is_object()&&restore_.contains("entry")){quietSet(Engine,restore_.value("entry",0));quietSet(Program,restore_.value("program",0));if(restore_.value("entry",-1)==0){int kit=restore_.value("kit",0);std::string name=restore_.value("kit_name",std::string());if(name.empty()&&catalog_.contains("kit_order_legacy")&&kit>=0&&kit<int(catalog_["kit_order_legacy"].size()))name=catalog_["kit_order_legacy"][kit].get<std::string>();if(!name.empty())for(int i=0;i<int(catalog_["kits"].size());i++)if(catalog_["kits"][i]["name"]==name){kit=i;break;}quietSet(KitPreset,kit);restore_["kit"]=kit;}}
