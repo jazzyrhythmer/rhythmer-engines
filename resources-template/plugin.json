@@ -1,25 +1,15 @@
 {
   "name": "Rhythmer Engines",
   "manufacturer": "Jazzy Rhythmer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "kind": "instrument",
-  "description": "22 engines and 69 Rhythmer Kits; eight primary controls, detailed editing and MIDI GEN.",
+  "description": "24 engine entries and 70 Rhythmer Kits.",
   "author": "Jazzy Rhythmer",
   "url": "https://jazzyrhythmer.github.io/rhythmer-engines/",
-  "target": "macOS Apple Silicon / Windows x64",
+  "target": "macOS Apple Silicon",
   "formats": [
     "AU",
     "VST2",
     "VST3"
-  ],
-  "formats_by_platform": {
-    "mac": [
-      "AU",
-      "VST2",
-      "VST3"
-    ],
-    "windows": [
-      "VST3"
-    ]
-  }
+  ]
 }

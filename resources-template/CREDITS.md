@@ -200,3 +200,10 @@ Attribution summary. Full copyright and license texts, dependency notices and pi
 SOURCE-INDEX.json records pinned repositories and commits. Content/build-receipts.json identifies compiled components.
 Original copyright notices are preserved, including additional source and asset authors. The summary does not replace those notices or corresponding source obligations.
 No sampled commercial breaks are bundled. Prophet Sequential data and Elixir Erica/Hrtl banks are excluded. Rhythmer-authored replacement sounds: Jazzy Rhythmer.
+
+
+## 0.4.0 engine additions
+
+- Chordism: https://github.com/charlesvestal/schwung-chordism
+- HUSH ONE: https://github.com/charlesvestal/schwung-hush1
+- SIMIAN: https://github.com/legsmechanical/schwung-simian

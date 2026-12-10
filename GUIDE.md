@@ -34,7 +34,7 @@ DAW transport stop also clears held notes. Normal note-offs preserve sound relea
 Save the DAW project to preserve the engine, sound edits, pad routes and kit mix.
 The contextual sound controls are manually editable, not host-automatable.
 
-The 69 factory kits use K-WASUB / 909 as their mix reference. Original source
+The 70 factory kits use K-WASUB / 909 as their mix reference. Original source
 presets are retained. The original 36 kits retain their pad calibration; the 33
 additional kits retain their original voice balance with a kit output trim.
 KrautDrums has shorter transients and remains slightly quieter in the test groove. A stereo peak guard acts only when the combined kit exceeds its ceiling.

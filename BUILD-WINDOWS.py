@@ -54,6 +54,9 @@ tool.write_text('\n'.join(lines)+'\n');desktop=build/'desktop'
 if not a.stage_only:
  run([a.cmake,'-S',src/'project/desktop','-B',desktop,'-DCMAKE_TOOLCHAIN_FILE='+str(tool),'-DJUCE_PATH='+str(src/'juce'),'-DRHYTHMER_USE_INSTALLED_JUCE=ON','-DRHYTHMER_HOST_JUCEAIDE='+str(a.host_juceaide.resolve()),'-DCMAKE_BUILD_TYPE=Release']);run([a.cmake,'--build',desktop,'--target','RhythmerDesktop_VST3','-j'+str(a.jobs)])
 bundle=desktop/'RhythmerDesktop_artefacts/Release/VST3/Rhythmer Engines.vst3';res=bundle/'Contents/Resources';shutil.copytree(src/'resources-template',res,dirs_exist_ok=True)
+# The backend lives in Resources/Backend. Its resource resolver uses this marker
+# to locate the sibling Content tree without a host-wide environment override.
+if not (res/'plugin.json').is_file(): raise SystemExit('Missing Windows backend resource marker: plugin.json')
 if (res/'Content/Engines/mac').exists():shutil.rmtree(res/'Content/Engines/mac')
 (res/'Backend').mkdir(exist_ok=True);shutil.copy2(build/'native/instrument/rhythmer-engines.dll',res/'Backend/rhythmer-engines.dll')
 for engine in (build/'native/engines').iterdir():

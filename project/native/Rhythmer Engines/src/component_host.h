@@ -14,7 +14,7 @@
 #include <vector>
 namespace re {
 using Json=nlohmann::json;
-inline constexpr const char* coreIds[]={"cs1","drumx","elixir","fm106","fmini","guru600","hortator","kwasub","kwasub-kit","mono2k","obervave","prophet","s1vave","aphex","braids","dexed","hera","plaits","sophie","6w6","8w8","9w9","cw78","trmpc","hortator","frodhes","tenebrae","amino","fizzik","weird-dreams","krautdrums"};
+inline constexpr const char* coreIds[]={"cs1","drumx","elixir","fm106","fmini","guru600","hortator","kwasub","kwasub-kit","mono2k","obervave","prophet","s1vave","aphex","braids","dexed","hera","plaits","sophie","6w6","8w8","9w9","cw78","trmpc","hortator","frodhes","tenebrae","amino","fizzik","weird-dreams","krautdrums","chordism","hush1","simian"};
 class Core {
  void* library_=nullptr;
  AEffect* e_=nullptr;

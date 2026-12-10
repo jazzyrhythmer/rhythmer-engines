@@ -8,8 +8,20 @@
 
 #include <fstream>
 namespace desktop {
-static constexpr int desktopParameterCount=103;
+static constexpr int desktopParameterCount=108;
 static int nativeParameter(int p){return p<97?p:p+82;}
+static int presetEntry(int parameter){
+ if(parameter>=28&&parameter<47)return parameter-27;
+ if(parameter>=97&&parameter<99)return parameter-77;
+ if(parameter>=103&&parameter<105)return parameter-81;
+ return -1;
+}
+static int padBank(int parameter){
+ if(parameter>=47&&parameter<73)return parameter-47;
+ if(parameter>=99&&parameter<103)return parameter-73;
+ if(parameter>=105&&parameter<108)return parameter-75;
+ return -1;
+}
 static void anchor(){}
 #if defined(_WIN32)
 static constexpr const char* backendExtension=".dll";
@@ -89,8 +101,8 @@ juce::String Parameter::getName(int max)const{auto text=owner.name(index);return
  else if(!owner.catalog.is_null()&&index==22)text=item(owner.catalog["kits"],float(owner.catalog["kits"].size()-1));
  else if(index==3)text="PAD "+juce::String(1+int(std::lround(v*15)));
  else if(index==4)text=juce::StringArray{"ALL","SOUND","MOD","FX"}[std::clamp(int(std::lround(v*3)),0,3)];
- else if(!owner.catalog.is_null()&&(index==23||(((index>=47&&index<73)||(index>=99&&index<103))))){std::vector<int>sources;for(int i=0;i<int(owner.catalog["sources"].size());i++)if(owner.catalog["sources"][i]["name"]!="Acid Engine")sources.push_back(i);int pick=index==23?std::clamp(int(std::lround(v*(sources.size()-1))),0,int(sources.size()-1)):index>=99?index-73:index-47;const auto&source=owner.catalog["sources"][sources[pick]];text=index==23?juce::String(source["name"].get<std::string>()):item(source["sounds"],float(source["sounds"].size()-1));}
- else if(((index>=28&&index<47)||(index>=97&&index<99))&&!owner.catalog.is_null()){int source=owner.catalog["entries"][(index>=97?index-77:index-27)]["source_index"];const auto&list=owner.catalog["sources"][source]["sounds"];text=item(list,float(list.size()-1));}
+ else if(!owner.catalog.is_null()&&(index==23||((padBank(index)>=0)))){std::vector<int>sources;for(int i=0;i<int(owner.catalog["sources"].size());i++)if(owner.catalog["sources"][i]["name"]!="Acid Engine")sources.push_back(i);int pick=index==23?std::clamp(int(std::lround(v*(sources.size()-1))),0,int(sources.size()-1)):padBank(index);const auto&source=owner.catalog["sources"][sources[pick]];text=index==23?juce::String(source["name"].get<std::string>()):item(source["sounds"],float(source["sounds"].size()-1));}
+ else if((presetEntry(index)>=0)&&!owner.catalog.is_null()){int source=owner.catalog["entries"][presetEntry(index)]["source_index"];const auto&list=owner.catalog["sources"][source]["sounds"];text=item(list,float(list.size()-1));}
  else text=std::abs(v-getValue())<.0001f?owner.display(index):juce::String(v,3);
  return max>0?text.substring(0,max):text;
 }bool Parameter::isAutomatable()const{return owner.core&&owner.core->dispatch(effCanBeAutomated,nativeParameter(index))!=0;}
@@ -98,8 +110,8 @@ bool Parameter::isMetaParameter()const{return index!=0&&getCategory()==genericPa
 juce::AudioProcessorParameter::Category Parameter::getCategory()const{return index==25||index==26||(index>=73&&index<89)?otherMeter:genericParameter;}
 int Parameter::getNumSteps()const{
  switch(index){case 1:return owner.catalog.contains("entries")?int(owner.catalog["entries"].size()):22;case 3:return 16;case 4:return 4;case 22:return owner.catalog.contains("kits")?int(owner.catalog["kits"].size()):36;case 23:return owner.catalog.contains("sources")?int(owner.catalog["sources"].size())-1:26;case 27:return 2;default:break;}
- if(((index>=28&&index<47)||(index>=97&&index<99))&&!owner.catalog.is_null()){int source=owner.catalog["entries"][(index>=97?index-77:index-27)]["source_index"];return int(owner.catalog["sources"][source]["sounds"].size());}
- if(((index>=47&&index<73)||(index>=99&&index<103))&&!owner.catalog.is_null()){int selected=index>=99?index-73:index-47;for(const auto&source:owner.catalog["sources"])if(source["name"]!="Acid Engine"&&selected--==0)return int(source["sounds"].size());}
+ if((presetEntry(index)>=0)&&!owner.catalog.is_null()){int source=owner.catalog["entries"][presetEntry(index)]["source_index"];return int(owner.catalog["sources"][source]["sounds"].size());}
+ if((padBank(index)>=0)&&!owner.catalog.is_null()){int selected=padBank(index);for(const auto&source:owner.catalog["sources"])if(source["name"]!="Acid Engine"&&selected--==0)return int(source["sounds"].size());}
  return getDefaultNumParameterSteps();
 }
 bool Parameter::isDiscrete()const{return getNumSteps()!=getDefaultNumParameterSteps();}
@@ -161,7 +173,7 @@ class Editor final:public juce::AudioProcessorEditor,private juce::Timer {
  void choose(juce::ComboBox&box,int control,int count){box.onChange=[this,&box,control,count]{if(!updating)p.edit(control,float(box.getSelectedId()-1)/std::max(1,count-1));};}
  void setTab(int i){tab=i;sub=0;for(int k=0;k<3;k++)tabs[k].setToggleState(k==i,juce::dontSendNotification);refresh();resized();}
  void refresh(){updating=true;int e=int(std::lround(p.value(1)*float(p.catalog["entries"].size()-1)));if(!available(tab,e)){tab=(tab==2||tab==4||tab==5)?contextualPage(e):0;if(tab<0)tab=0;sub=0;}for(int k=0;k<3;k++){tabs[k].setVisible(k==0||k==1||k==contextualPage(e));tabs[k].setEnabled(available(k,e));tabs[k].setToggleState(k==tab,juce::dontSendNotification);}engine.setSelectedId(e+1,juce::dontSendNotification);pad.setSelectedId(int(std::lround(p.value(3)*15))+1,juce::dontSendNotification);
-  if(e!=currentEngine){currentEngine=e;static const char* artNames[]={"Sophie","Aphex","Elixir","FM-106","FMini-1","CS-1","OberVave","K-WASUB","Hera","Braids","Plaits","Hortator","MONO2K","Prophet","S1Vave","Dexed","Guru-600","Acid Engine","Rhythmer Kit","Break Engine","Frodhes","Tenebrae","Amino","Fizzik"};currentArt=0;auto artName=p.catalog["entries"][e]["name"].get<std::string>();for(int i=0;i<int(std::size(artNames));i++)if(artName==artNames[i]){currentArt=i;break;}std::vector<juce::String>s;int control=2,count=2048;
+  if(e!=currentEngine){currentEngine=e;static const char* artNames[]={"Sophie","Aphex","Elixir","FM-106","FMini-1","CS-1","OberVave","K-WASUB","Hera","Braids","Plaits","Hortator","MONO2K","Prophet","S1Vave","Dexed","Guru-600","Acid Engine","Rhythmer Kit","Break Engine","Frodhes","Tenebrae","Amino","Fizzik","Chordism","HUSH ONE"};currentArt=0;auto artName=p.catalog["entries"][e]["name"].get<std::string>();for(int i=0;i<int(std::size(artNames));i++)if(artName==artNames[i]){currentArt=i;break;}std::vector<juce::String>s;int control=2,count=2048;
    if(!p.catalog.is_null()&&p.catalog.contains("entries")){
     if(e==0){for(auto&k:p.catalog["kits"])s.emplace_back(k["name"].get<std::string>());control=22;count=int(s.size());}
     else{int source=p.catalog["entries"][e]["source_index"];for(auto&v:p.catalog["sources"][source]["sounds"])s.emplace_back(v["name"].get<std::string>());}

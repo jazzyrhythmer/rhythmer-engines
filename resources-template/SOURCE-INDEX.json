@@ -159,5 +159,20 @@
     "engine": "krautdrums",
     "repo": "https://github.com/filliformes/krautdrums-move",
     "commit": "c359afeac8be6396401b1a6d5d9a297f7ed0220a"
+  },
+  {
+    "engine": "chordism",
+    "repo": "charlesvestal/schwung-chordism",
+    "commit": "5f8862ed853a0650317a2eed985e56932dd864a4"
+  },
+  {
+    "engine": "hush1",
+    "repo": "charlesvestal/schwung-hush1",
+    "commit": "d6066118f15f6e97fba53d2f933fe29a0766dbeb"
+  },
+  {
+    "engine": "simian",
+    "repo": "legsmechanical/schwung-simian",
+    "commit": "647c2bb8b867e922f5240dec4b40a513cbb61b9e"
   }
 ]

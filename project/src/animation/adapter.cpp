@@ -2,7 +2,7 @@
 #include "mini.h"
 #include "performance_art.inc"
 static char preset_buffer[512]{};
-static const char* names[]{"Sophie","Aphex","Elixir","FM-106","FMini-1","CS-1","OberVave","K-WASUB","Hera","Braids","Plaits","Hortator","MONO2K","Prophet","S1Vave","Dexed","Guru-600","Acid Engine","Rhythmer Kit","Break Engine","Frodhes","Tenebrae","Amino","Fizzik"};
+static const char* names[]{"Sophie","Aphex","Elixir","FM-106","FMini-1","CS-1","OberVave","K-WASUB","Hera","Braids","Plaits","Hortator","MONO2K","Prophet","S1Vave","Dexed","Guru-600","Acid Engine","Rhythmer Kit","Break Engine","Frodhes","Tenebrae","Amino","Fizzik","Chordism","HUSH ONE"};
 extern "C" {
 __attribute__((visibility("default"))) char* art_preset(){return preset_buffer;}
 __attribute__((visibility("default"))) float* art_faces(){return reinterpret_cast<float*>(polygons);}

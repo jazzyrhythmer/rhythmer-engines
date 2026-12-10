@@ -1,0 +1,1 @@
+{"name": "Chordism", "vendor": "Schwung", "uid": "RChd", "so": "engine.so", "params": "params.json", "defines": {"MODULE_SUBDIR": "\"module\"", "HAS_SONG_POS": 1, "FM1_ISOLATED": 1}, "custom_skin": true}

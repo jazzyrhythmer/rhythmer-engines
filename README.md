@@ -2,14 +2,16 @@
 
 **Find a sound. Shape it. Build a pattern.**
 
-22 sound engines, 69 Rhythmer Kits and 3,062 synth preset selections in one
-instrument. By Jazzy Rhythmer. **0.3.0 · Desktop Early Beta**.
+24 sound engines, 69 Rhythmer Kits and 3,062 synth preset selections in one
+instrument. By Jazzy Rhythmer. **0.4.0 · Desktop Early Beta**.
 
 [Website & installation](https://jazzyrhythmer.github.io/rhythmer-engines/#release) ·
-[Download for Mac & Windows](https://github.com/jazzyrhythmer/rhythmer-engines/releases/tag/v0.3.0) ·
+[Download for Mac & Windows](https://github.com/jazzyrhythmer/rhythmer-engines/releases/tag/v0.4.0) ·
 [First session](https://jazzyrhythmer.github.io/rhythmer-engines/#guide)
 
 ![Rhythmer Engines for Mac & Windows](docs/play.png)
+
+Chordism and HUSH ONE add 68 original factory presets. SIMIAN / Basic adds 16 pads of synthesized percussion to Rhythmer Kit. [Hear the new sounds](https://jazzyrhythmer.github.io/rhythmer-engines/#engines).
 
 ## Compatibility
 

@@ -26,7 +26,13 @@ class Cell {
  Cell(const Json&cat,int origin,int program,const std::string&folder):origin(origin),source(actualSource(cat,origin,program)),preset(program){
   auto&s=cat["sources"][source];auto&sound=cat["sources"][origin]["sounds"][program];
   coupledVoice=s.value("name","")=="Prophet";
-  core=std::make_unique<Core>(folder,source);core->apply(s,sound);core->reference(s,cat["sources"][origin]["program_states"][program]);count=core->count();values=std::make_unique<std::atomic<float>[]>(count);
+  core=std::make_unique<Core>(folder,source);
+  core->apply(s,sound);
+  const auto& originSource=cat["sources"][origin];
+  const auto reference=originSource.find("program_states");
+  if(reference!=originSource.end()&&reference->is_array()&&size_t(program)<reference->size())
+   core->reference(s,(*reference)[program]);
+  count=core->count();values=std::make_unique<std::atomic<float>[]>(count);
   for(int i=0;i<count;i++){values[i].store(core->get(i));names.push_back(core->name(i));}
   note=sound.value("note",60);drum=s.value("drums",false);pressure=s.value("velocity_pressure",false);
   for(const auto&p:s["parameters"]){auto key=p["key"].get<std::string>();if(!p.value("is_program_selector",false)&&!p.value("hidden_in_sample",false)&&key!="pad"&&key!="focused_pad"&&key!="ui_current_pad"&&key!="ui_focus_level"&&!(s.value("name","")=="TR-MPC"&&(key.rfind("e_",0)==0||key.rfind("edit_",0)==0||key.rfind("rnd_",0)==0)))persist.push_back(p["index"]);}
@@ -77,7 +83,7 @@ struct Graph {
  Json snapshot(){Json x={{"kit_name",kitName},{"kit_gain",kitGain},{"entry",entry},{"program",program},{"kit",kit},{"common",{common[0].load(),common[1].load(),common[2].load()}},{"cells",Json::array()}};for(auto&c:cells){Json values=Json::array();for(int i=0;i<c->count;i++)values.push_back(nullptr);for(int i:c->persist)if(i<c->count&&!c->names[i].empty()&&c->names[i].rfind("Unused",0)!=0&&c->names[i].rfind("Inactive Parameter",0)!=0)values[i]=c->values[i].load();x["cells"].push_back({{"source",c->source},{"origin",c->origin},{"preset",c->preset},{"values",values},{"native_state",c->core->state()}});}return x;}
 };
 struct Visible {int cell=0,index=-1;Json metadata;std::string name,group;};
-constexpr int ControlSlots=40,NewControls=89,NewPages=113,KitRoot=116,OpenBrowser=117,BrowserPage=124,BrowserClose=125,BrowserRow=126,BrowserText=142,BrowserTail=158,BrowserPrev=174,BrowserNext=175,BrowserTitle=176,BrowserVisible=177,BrowserInfo=178,TotalParameters=185;
+constexpr int ControlSlots=40,NewControls=89,NewPages=113,KitRoot=116,OpenBrowser=117,BrowserPage=124,BrowserClose=125,BrowserRow=126,BrowserText=142,BrowserTail=158,BrowserPrev=174,BrowserNext=175,BrowserTitle=176,BrowserVisible=177,BrowserInfo=178,TotalParameters=190;
 inline int controlParameter(int slot){return slot<16?6+slot:NewControls+slot-16;}
 inline int controlSlot(int parameter){return parameter>=6&&parameter<=21?parameter-6:parameter>=NewControls&&parameter<NewPages?parameter-NewControls+16:-1;}
 struct View {std::array<std::string,ControlSlots>names{},text{};std::array<int,3>sectionPages{1,1,1},sectionPage{};std::array<std::string,3>sectionGroup{};std::vector<std::string>presetNames;std::vector<std::string>padSoundNames;std::array<std::string,16>padLabels{};std::string program,group,status="Loading";int pages=1,page=0;};
@@ -261,9 +267,29 @@ if(presetParams_[g.entry]>=0)quietSet(presetParams_[g.entry],g.program);
   for(int i=0;i<16;i++){auto id="browser_pick_"+std::to_string(i);auto p=mpc::boolParam(id.c_str(),"Choose sound",false);p.automatable=false;addParam(p);}
   for(int part=0;part<2;part++)for(int i=0;i<16;i++){auto id="browser_label_"+std::to_string(part)+"_"+std::to_string(i);auto p=mpc::floatParam(id.c_str(),"Browser sound",0,1,0);p.automatable=false;addParam(p);}
   addUI(mpc::boolParam("browser_prev","Previous page",false));addUI(mpc::boolParam("browser_next","Next page",false));addUI(mpc::floatParam("browser_title","Browser title",0,1,0));addUI(mpc::boolParam("browser_visible","Browser visible",false));addUI(mpc::floatParam("browser_info","Browser information",0,1,0));
-  // Keep all legacy parameter IDs (0..178). Append expansion selectors.
-  for(int i=20;i<int(catalog_["entries"].size());++i){int source=catalog_["entries"][i]["source_index"];std::vector<std::string>names;for(const auto& sound:catalog_["sources"][source]["sounds"])names.push_back(sound["name"]);auto id="preset_entry_"+std::to_string(i),label="Preset / "+catalog_["entries"][i]["name"].get<std::string>();auto p=mpc::choiceParam(id.c_str(),label.c_str(),names);p.automatable=false;presetParams_[i]=addParam(p);}
-  for(int i:sourcePicker_)if(i>=27){std::vector<std::string>names;for(const auto& sound:catalog_["sources"][i]["sounds"])names.push_back(sound["name"]);auto id="pad_sound_source_"+std::to_string(i),label="Pad Sound / "+catalog_["sources"][i]["name"].get<std::string>();auto p=mpc::choiceParam(id.c_str(),label.c_str(),names);p.automatable=false;padSoundParams_[i]=addParam(p);}
+  // Preserve the order of every existing host parameter when adding banks.
+  const auto addPresetBank = [&](int entry){
+   if(entry>=int(catalog_["entries"].size()))return;
+   int source=catalog_["entries"][entry]["source_index"];
+   std::vector<std::string> names;
+   for(const auto& sound:catalog_["sources"][source]["sounds"])names.push_back(sound["name"]);
+   auto id="preset_entry_"+std::to_string(entry),label="Preset / "+catalog_["entries"][entry]["name"].get<std::string>();
+   auto param=mpc::choiceParam(id.c_str(),label.c_str(),names);
+   param.automatable=false;
+   presetParams_[entry]=addParam(param);
+  };
+  const auto addPadBank = [&](int source){
+   std::vector<std::string> names;
+   for(const auto& sound:catalog_["sources"][source]["sounds"])names.push_back(sound["name"]);
+   auto id="pad_sound_source_"+std::to_string(source),label="Pad Sound / "+catalog_["sources"][source]["name"].get<std::string>();
+   auto param=mpc::choiceParam(id.c_str(),label.c_str(),names);
+   param.automatable=false;
+   padSoundParams_[source]=addParam(param);
+  };
+  for(int entry=20;entry<22;++entry)addPresetBank(entry);
+  for(int source:sourcePicker_)if(source>=27&&source<31)addPadBank(source);
+  for(int entry=22;entry<int(catalog_["entries"].size());++entry)addPresetBank(entry);
+  for(int source:sourcePicker_)if(source>=31)addPadBank(source);
   if(numParams()!=TotalParameters)throw std::runtime_error("Extended parameter schema");
   // MPC's native PRESET selector chooses the instrument engine. Source sound
   // banks remain inside the skin; program count and names stay fixed at load.

@@ -247,6 +247,30 @@
       "url": "https://github.com/filliformes/krautdrums-move",
       "notes": "Original sixteen percussion voices and notices.",
       "role": "engine"
+    },
+    {
+      "name": "Chordism",
+      "authors": "Charles Vestal",
+      "license": "MIT",
+      "url": "https://github.com/charlesvestal/schwung-chordism",
+      "role": "engine",
+      "notes": "Original source and notices included."
+    },
+    {
+      "name": "HUSH ONE",
+      "authors": "Charles Vestal",
+      "license": "MIT",
+      "url": "https://github.com/charlesvestal/schwung-hush1",
+      "role": "engine",
+      "notes": "Original source and notices included."
+    },
+    {
+      "name": "SIMIAN",
+      "authors": "Punk Labs and Josh Gaines",
+      "license": "GPL-3.0-or-later",
+      "url": "https://github.com/legsmechanical/schwung-simian",
+      "role": "engine",
+      "notes": "Original source and notices included."
     }
   ],
   "scope": "Attribution summary. Full copyright and license texts, dependency notices and pinned source provenance are retained in Licenses/ and SOURCE-INDEX.json."
